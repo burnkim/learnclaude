@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 마스터 자습서 — 4대 소스 통합 학습</title>
+<style>
+:root{
+  --paper:#faf9f5; --card:#ffffff; --ink:#23211d; --muted:#6b675f;
+  --line:#e7e3d9; --clay:#d97757; --clay-d:#bd5d3f; --clay-soft:#f6e8e1;
+  --green:#3f8f5f; --green-soft:#e4f1e8; --amber:#c9912b; --amber-soft:#f8eed3;
+  --red:#c2503a; --red-soft:#f6e0d9; --blue:#3b6fa0; --blue-soft:#e2ecf5;
+  --violet:#7a5ea8; --violet-soft:#ece4f6;
+  --shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.06);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased; letter-spacing:-.01em;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+code,kbd{font-family:"SFMono-Regular",ui-monospace,Menlo,Consolas,monospace;font-size:.88em}
+code{background:#f0ede4;padding:.1em .42em;border-radius:6px;color:var(--clay-d);white-space:nowrap}
+kbd{background:#2b2925;color:#fff;padding:.12em .5em;border-radius:6px;border:1px solid #000;box-shadow:0 2px 0 #0006;font-size:.8em}
+h1,h2,h3,h4{line-height:1.3;letter-spacing:-.02em}
+a{color:var(--clay-d)}
+
+/* ---------- HERO ---------- */
+header.hero{
+  background:linear-gradient(160deg,#2b2925 0%,#3a352e 55%,#4a3d33 100%);
+  color:#f7f3ec;padding:48px 0 40px;position:relative;overflow:hidden;
+}
+header.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;
+  background:radial-gradient(circle,rgba(217,119,87,.35),transparent 65%);}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.kbadge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#f0e7dd;
+  padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:600}
+header.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 12px;font-weight:800}
+header.hero h1 .pin{color:var(--clay)}
+header.hero p.sub{font-size:17px;color:#d8cfc2;max-width:680px;margin:0 0 8px}
+header.hero p.meta{font-size:13px;color:#a89e90;margin-top:18px}
+
+/* ---------- MINDMAP ---------- */
+.mindmap{margin:30px 0 6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;padding:22px}
+.mm-title{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#bdb09f;margin:0 0 16px;font-weight:700}
+.mm-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mm-node{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:13px 14px;transition:.18s}
+.mm-node:hover{background:rgba(217,119,87,.16);border-color:var(--clay)}
+.mm-node .n{font-size:11px;color:var(--clay);font-weight:800;letter-spacing:.04em}
+.mm-node h4{margin:5px 0 6px;font-size:14.5px;color:#fff}
+.mm-node p{margin:0;font-size:12px;color:#c3b8a8;line-height:1.5}
+.mm-cross{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mm-cross .lab{font-size:12px;color:#a89e90;font-weight:700;margin-right:2px}
+.chip{background:var(--clay);color:#2b2925;font-weight:700;font-size:12px;padding:3px 10px;border-radius:999px}
+.chip.alt{background:rgba(255,255,255,.14);color:#f0e7dd}
+
+/* ---------- TABS ---------- */
+nav.tabs{position:sticky;top:0;z-index:50;background:rgba(250,249,245,.92);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs-inner{display:flex;gap:4px;overflow-x:auto;padding:8px 0}
+.tab-btn{flex:0 0 auto;border:none;background:transparent;color:var(--muted);font-family:inherit;
+  font-size:14px;font-weight:700;padding:10px 15px;border-radius:10px;cursor:pointer;
+  display:flex;align-items:center;gap:8px;transition:.15s;letter-spacing:-.01em;white-space:nowrap}
+.tab-btn .dot{width:9px;height:9px;border-radius:50%}
+.tab-btn:hover{background:#f0ede4;color:var(--ink)}
+.tab-btn.active{background:var(--ink);color:#fff}
+.tab-btn.active .dot{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.t1 .dot,.dot.t1{background:#3b6fa0}.t2 .dot,.dot.t2{background:#d97757}
+.t3 .dot,.dot.t3{background:#7a5ea8}.t4 .dot,.dot.t4{background:#3f8f5f}
+
+/* ---------- PANELS / SECTIONS ---------- */
+main{padding:30px 0 60px}
+.panel{display:none;animation:fade .35s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.src-head{border-radius:var(--radius);padding:22px 24px;margin-bottom:22px;color:#fff;position:relative;overflow:hidden}
+.src-head.s1{background:linear-gradient(120deg,#3b6fa0,#2f5980)}
+.src-head.s2{background:linear-gradient(120deg,#d97757,#bd5d3f)}
+.src-head.s3{background:linear-gradient(120deg,#7a5ea8,#5f4789)}
+.src-head.s4{background:linear-gradient(120deg,#3f8f5f,#2f7049)}
+.src-head .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.85;text-transform:uppercase}
+.src-head h2{margin:6px 0 8px;font-size:24px}
+.src-head p{margin:0;font-size:14px;opacity:.92;max-width:760px}
+.src-head a{color:#fff;text-decoration:underline;text-underline-offset:3px;word-break:break-all}
+
+.tldr{background:var(--clay-soft);border:1px solid #ecd6c9;border-left:5px solid var(--clay);
+  border-radius:10px;padding:15px 18px;margin:0 0 26px}
+.tldr b{color:var(--clay-d)}
+
+h3.sec{font-size:20px;margin:34px 0 14px;padding-top:8px;display:flex;align-items:center;gap:10px}
+h3.sec .num{background:var(--ink);color:#fff;font-size:13px;width:26px;height:26px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-weight:800}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px 20px;margin:12px 0;box-shadow:var(--shadow)}
+.card h4{margin:0 0 8px;font-size:16px}
+.card p{margin:6px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+ul.tight{margin:8px 0;padding-left:20px}ul.tight li{margin:4px 0}
+
+.callout{border-radius:10px;padding:13px 16px;margin:14px 0;font-size:14px;display:flex;gap:11px}
+.callout .ic{flex:0 0 auto;font-size:18px;line-height:1.4}
+.callout.tip{background:var(--green-soft);border:1px solid #cfe6d6}
+.callout.warn{background:var(--amber-soft);border:1px solid #ecdcae}
+.callout.quote{background:#f3efe6;border:1px solid var(--line);font-style:italic}
+.callout.quote .who{font-style:normal;font-weight:700;color:var(--clay-d);display:block;margin-top:4px;font-size:12.5px}
+
+table.tbl{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px;background:var(--card);
+  border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+table.tbl th{background:#2b2925;color:#fff;text-align:left;padding:10px 13px;font-weight:700}
+table.tbl td{padding:10px 13px;border-top:1px solid var(--line);vertical-align:top}
+table.tbl tr:nth-child(even) td{background:#fbfaf6}
+.yes{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+
+/* flow diagram */
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:16px 0}
+.flow .step{flex:1 1 120px;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:13px;text-align:center;box-shadow:var(--shadow);min-width:120px}
+.flow .step .s-n{font-size:11px;color:var(--clay);font-weight:800}
+.flow .step h5{margin:5px 0 4px;font-size:14px}
+.flow .step p{margin:0;font-size:11.5px;color:var(--muted)}
+.flow .arrow{display:flex;align-items:center;color:var(--clay);font-size:22px;font-weight:800;padding:0 6px}
+@media(max-width:640px){.flow .arrow{transform:rotate(90deg)}}
+
+.feat-table td code{white-space:normal}
+
+/* ---------- INTERACTIVE WIDGETS ---------- */
+.widget{background:linear-gradient(180deg,#fff,#fbfaf6);border:1.5px solid var(--clay);
+  border-radius:var(--radius);padding:20px;margin:18px 0;box-shadow:var(--shadow)}
+.widget .wtag{display:inline-block;background:var(--clay);color:#fff;font-size:11px;font-weight:800;
+  letter-spacing:.05em;padding:3px 9px;border-radius:6px;margin-bottom:10px}
+.widget h4{margin:0 0 6px;font-size:17px}
+.widget .desc{font-size:13px;color:var(--muted);margin:0 0 14px}
+
+/* context simulator */
+.ctx-bar{height:30px;border-radius:8px;background:#eee;overflow:hidden;position:relative;border:1px solid var(--line)}
+.ctx-fill{height:100%;width:30%;transition:width .25s,background .25s;background:var(--green)}
+.ctx-zones{display:flex;font-size:11px;color:var(--muted);margin-top:5px;justify-content:space-between}
+input[type=range]{width:100%;accent-color:var(--clay);height:24px}
+.ctx-readout{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.ctx-readout .box{flex:1 1 140px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ctx-readout .box .k{font-size:11px;color:var(--muted);font-weight:700}
+.ctx-readout .box .v{font-size:15px;font-weight:800;margin-top:2px}
+.advice{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13.5px;font-weight:600}
+
+/* claude.md builder */
+.md-items{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.md-chk{display:flex;gap:9px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+  border-radius:9px;padding:9px 11px;cursor:pointer;font-size:13px;transition:.12s}
+.md-chk:hover{border-color:var(--clay)}
+.md-chk input{margin-top:3px;accent-color:var(--clay);flex:0 0 auto}
+.md-chk.on{background:var(--clay-soft);border-color:var(--clay)}
+.md-score{margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gauge{flex:1 1 220px;height:14px;border-radius:8px;background:#eee;overflow:hidden;border:1px solid var(--line)}
+.gauge > div{height:100%;width:50%;transition:.3s;background:var(--green)}
+.md-verdict{font-weight:800;font-size:15px}
+
+/* mode cycler + effort */
+.mode-cycle{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.mode-btn,.eff-btn{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;
+  font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;transition:.15s;color:var(--ink)}
+.mode-btn:hover,.eff-btn:hover{border-color:var(--clay)}
+.mode-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.eff-btn.on{background:var(--clay);color:#fff;border-color:var(--clay)}
+.mini-bars{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.mini-bars .mb{flex:1 1 150px}
+.mini-bars .mb .lbl{font-size:11px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
+.mini-bars .mb .track{height:10px;border-radius:6px;background:#eee;overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+.mini-bars .mb .track > div{height:100%;transition:.3s}
+.out-panel{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:13.5px}
+
+/* prompt toggle */
+.ptoggle{display:flex;gap:8px;margin:4px 0 14px}
+.ptoggle button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px;
+  font-family:inherit;font-weight:700;cursor:pointer;transition:.15s;color:var(--muted)}
+.ptoggle button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pbox{border-radius:10px;padding:14px 16px;font-size:14px;border:1px solid var(--line)}
+.pbox.bad{background:var(--red-soft);border-color:#eccabf}
+.pbox.good{background:var(--green-soft);border-color:#cfe6d6}
+.pbox .tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.pbox pre{white-space:pre-wrap;margin:8px 0;font-family:inherit;font-size:13.5px}
+
+/* loop stepper */
+.loop{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.loop .lstep{background:#fff;border:2px solid var(--line);border-radius:12px;padding:14px 16px;text-align:center;
+  min-width:120px;transition:.25s}
+.loop .lstep.on{border-color:var(--green);background:var(--green-soft);transform:scale(1.05)}
+.loop .lstep .e{font-size:22px}.loop .lstep h5{margin:4px 0 2px;font-size:14px}.loop .lstep p{margin:0;font-size:11px;color:var(--muted)}
+.loop .larr{font-size:20px;color:var(--green);font-weight:800}
+
+/* ---------- QUIZ ---------- */
+.quiz{background:#2b2925;color:#f4efe7;border-radius:var(--radius);padding:24px;margin:30px 0 10px}
+.quiz h3{margin:0 0 4px;font-size:20px;color:#fff}
+.quiz .qsub{font-size:13px;color:#b3a999;margin:0 0 18px}
+.q{margin:16px 0;padding:16px;background:rgba(255,255,255,.04);border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+.q .qq{font-weight:700;margin:0 0 11px;font-size:15px}
+.q .qq .qn{color:var(--clay);margin-right:7px}
+.opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  color:#ede7dd;font-family:inherit;font-size:13.5px;padding:11px 14px;border-radius:9px;margin:7px 0;cursor:pointer;transition:.12s}
+.opt:hover{background:rgba(255,255,255,.12)}
+.opt.correct{background:var(--green-soft);color:#1c3a26;border-color:var(--green);font-weight:700}
+.opt.wrong{background:var(--red-soft);color:#5a2417;border-color:var(--red)}
+.opt:disabled{cursor:default}
+.expl{margin-top:9px;font-size:13px;color:#cfc6b8;background:rgba(217,119,87,.12);border-left:3px solid var(--clay);
+  padding:9px 12px;border-radius:0 8px 8px 0;display:none}
+.expl.show{display:block}
+.qscore{margin-top:18px;font-size:15px;font-weight:800;color:#fff;text-align:center;padding:12px;
+  background:rgba(217,119,87,.18);border-radius:10px;display:none}
+.qscore.show{display:block}
+
+/* progress */
+.prog-wrap{position:fixed;bottom:16px;right:16px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:11px 15px;box-shadow:var(--shadow);z-index:60;font-size:12px;max-width:210px}
+.prog-wrap .pl{font-weight:800;font-size:12px;margin-bottom:6px;display:flex;justify-content:space-between}
+.prog-track{height:8px;background:#eee;border-radius:5px;overflow:hidden}
+.prog-track>div{height:100%;width:0;background:var(--clay);transition:.4s}
+.prog-wrap small{color:var(--muted);display:block;margin-top:5px}
+
+/* cheatsheet */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin:34px 0;box-shadow:var(--shadow)}
+.cheat summary{cursor:pointer;padding:18px 22px;font-size:18px;font-weight:800;list-style:none;display:flex;align-items:center;gap:10px}
+.cheat summary::-webkit-details-marker{display:none}
+.cheat[open] summary{border-bottom:1px solid var(--line)}
+.cheat .cbody{padding:8px 22px 22px}
+.cheat .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cheat h5{margin:16px 0 6px;color:var(--clay-d);font-size:14px}
+.cheat ul{margin:0;padding-left:0;list-style:none}
+.cheat li{padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px;display:flex;gap:8px;align-items:baseline}
+.cheat li code{flex:0 0 auto}
+
+footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--muted);font-size:13px;text-align:center}
+
+@media(max-width:760px){
+  .mm-grid{grid-template-columns:1fr 1fr}
+  .grid2,.grid3,.md-items,.cheat .cgrid{grid-template-columns:1fr}
+}
+.hl{background:linear-gradient(transparent 60%,var(--clay-soft) 60%);font-weight:700;padding:0 2px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="kbadge">🧭 4대 소스 통합</span>
+      <span class="kbadge">🇰🇷 한글 자습서</span>
+      <span class="kbadge">🧩 인터랙티브 위젯</span>
+      <span class="kbadge">✅ 확인 퀴즈</span>
+    </div>
+    <h1>Claude Code <span class="pin">마스터</span> 자습서</h1>
+    <p class="sub">공식 문서 · Boris의 실전 활용법 · 두 편의 강연 영상을 하나로. 다이어그램으로 구조를 보고, 위젯으로 직접 만져보고, 퀴즈로 점검하세요.</p>
+    <p class="meta">출처 ① code.claude.com/docs/best-practices · ② howborisusesclaudecode.com · ③ "Claude Code best practices"(Cal Rueb, Anthropic) · ④ "Anthropic's 7 Hour Claude Code Course in 27 Minutes"(David Ondrej)</p>
+
+    <div class="mindmap">
+      <p class="mm-title">📚 전체 학습 지도 — 4개 탭이 다루는 것</p>
+      <div class="mm-grid">
+        <div class="mm-node"><div class="n">탭 1 · 공식 문서</div><h4>원칙과 패턴</h4><p>왜 이렇게 써야 하는지. 컨텍스트 제약에서 출발하는 9가지 핵심 원칙.</p></div>
+        <div class="mm-node"><div class="n">탭 2 · Boris</div><h4>최전선 실전</h4><p>제작자가 매일 쓰는 105개 팁. 병렬·자율·워크플로우의 진화사.</p></div>
+        <div class="mm-node"><div class="n">탭 3 · 영상(작동원리)</div><h4>내부 작동 원리</h4><p>"왜 잘 되는가". 순수 에이전트, agentic search, 권한 시스템.</p></div>
+        <div class="mm-node"><div class="n">탭 4 · 영상(핸즈온)</div><h4>설치부터 손에 익히기</h4><p>공식 코스 압축. 설치→/init→MCP→훅→SDK까지 따라하기.</p></div>
+      </div>
+      <div class="mm-cross">
+        <span class="lab">4개 소스를 관통하는 핵심:</span>
+        <span class="chip">컨텍스트 관리</span>
+        <span class="chip">검증 루프</span>
+        <span class="chip">탐색→계획</span>
+        <span class="chip alt">병렬화</span>
+        <span class="chip alt">CLAUDE.md</span>
+        <span class="chip alt">커스터마이징</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs">
+  <div class="wrap tabs-inner">
+    <button class="tab-btn t1 active" data-tab="1"><span class="dot"></span>① 공식 베스트 프랙티스</button>
+    <button class="tab-btn t2" data-tab="2"><span class="dot"></span>② Boris의 실전 활용법</button>
+    <button class="tab-btn t3" data-tab="3"><span class="dot"></span>③ 영상 · 작동 원리</button>
+    <button class="tab-btn t4" data-tab="4"><span class="dot"></span>④ 영상 · 7시간 코스 요약</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ================= TAB 1 ================= -->
+<section class="panel active" id="panel-1">
+  <div class="src-head s1">
+    <div class="lbl">SOURCE ① · 공식 문서</div>
+    <h2>Claude Code 베스트 프랙티스</h2>
+    <p>Anthropic 내부 팀과 사용자들에게서 검증된 패턴 모음. <a href="https://code.claude.com/docs/en/best-practices">code.claude.com/docs/en/best-practices</a></p>
+  </div>
+
+  <div class="tldr">
+    <b>한 줄 요약 (TL;DR):</b> 거의 모든 베스트 프랙티스는 <span class="hl">단 하나의 제약</span>에서 나온다 — <b>컨텍스트 윈도우는 빨리 차고, 차면 성능이 떨어진다.</b> 그래서 ① 검증 수단을 주고 ② 먼저 탐색·계획하고 ③ 구체적으로 지시하고 ④ 컨텍스트를 공격적으로 관리한다.
+  </div>
+
+  <!-- WIDGET: context simulator -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>컨텍스트 윈도우 시뮬레이터</h4>
+    <p class="desc">슬라이더를 움직여 컨텍스트가 차는 정도와 그때의 권장 행동을 직접 확인하세요. "왜 <code>/clear</code>와 <code>/compact</code>가 중요한가"가 한눈에 보입니다.</p>
+    <div class="ctx-bar"><div class="ctx-fill" id="ctxFill"></div></div>
+    <div class="ctx-zones"><span>0%</span><span>안전(~50%)</span><span>주의(~75%)</span><span>위험(85%+)</span><span>100%</span></div>
+    <input type="range" id="ctxRange" min="0" max="100" value="30">
+    <div class="ctx-readout">
+      <div class="box"><div class="k">컨텍스트 사용</div><div class="v" id="ctxPct">30%</div></div>
+      <div class="box"><div class="k">대략 토큰(200K 기준)</div><div class="v" id="ctxTok">60K</div></div>
+      <div class="box"><div class="k">성능 영향</div><div class="v" id="ctxPerf">정상</div></div>
+    </div>
+    <div class="advice" id="ctxAdvice"></div>
+  </div>
+
+  <h3 class="sec"><span class="num">1</span>검증 수단을 줘라 (가장 본질적인 습관)</h3>
+  <div class="card">
+    <p>Claude는 "다 된 것처럼 보이면" 멈춘다. 실행 가능한 검증 수단이 없으면 <b>당신이 곧 검증 루프</b>가 된다. 통과/실패 신호를 주면 루프가 스스로 닫힌다 — Claude가 작업하고, 검증을 돌리고, 결과를 읽고, 통과할 때까지 반복.</p>
+    <p>검증 수단 = 대화에서 읽을 수 있는 신호: <b>테스트 스위트, 빌드 종료코드, 린터, 출력 비교 스크립트, 브라우저 스크린샷</b>.</p>
+  </div>
+  <table class="tbl">
+    <tr><th>전략</th><th>❌ 모호한 지시</th><th>✅ 검증 포함 지시</th></tr>
+    <tr><td>검증 기준 제시</td><td>"이메일 검증 함수 만들어줘"</td><td>"validateEmail 작성. 테스트 케이스: a@b.com→true, invalid→false, a@.com→false. 구현 후 테스트 실행"</td></tr>
+    <tr><td>UI를 시각적으로 검증</td><td>"대시보드 더 예쁘게"</td><td>"[스크린샷] 이 디자인 구현하고, 결과 스크린샷 찍어 원본과 비교해 차이를 고쳐"</td></tr>
+    <tr><td>증상이 아닌 근본 원인</td><td>"빌드 실패 고쳐줘"</td><td>"[에러] 근본 원인을 고치고 빌드 성공을 확인해. 에러를 숨기지 마"</td></tr>
+  </table>
+  <div class="card">
+    <h4>검증을 "얼마나 강하게" 강제할지 (게이트 4단계)</h4>
+    <div class="flow">
+      <div class="step"><div class="s-n">약함</div><h5>프롬프트 안에서</h5><p>같은 메시지에 "검증하고 반복"</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="s-n">세션 동안</div><h5><code>/goal</code> 조건</h5><p>매 턴 평가자가 재확인</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="s-n">결정론적</div><h5>Stop 훅</h5><p>통과 전까지 턴 종료 차단</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="s-n">제3자</div><h5>검증 서브에이전트</h5><p>새 모델이 결과를 반박 시도</p></div>
+    </div>
+  </div>
+  <div class="callout tip"><span class="ic">💡</span><div><b>핵심:</b> Claude에게 "성공했다"고 <i>주장</i>하지 말고 <b>증거를 보여달라</b>고 하라 — 테스트 출력, 실행한 명령과 반환값, 스크린샷. 증거 검토가 직접 재검증보다 빠르다.</div></div>
+
+  <h3 class="sec"><span class="num">2</span>탐색 → 계획 → 구현 → 커밋</h3>
+  <p>코딩으로 바로 뛰어들면 "엉뚱한 문제"를 풀 수 있다. <b>Plan 모드</b>로 탐색과 실행을 분리하라.</p>
+  <div class="flow">
+    <div class="step"><div class="s-n">STEP 1</div><h5>탐색</h5><p>Plan 모드. 파일 읽고 질문 답변만, 변경 X</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s-n">STEP 2</div><h5>계획</h5><p>상세 구현 계획 작성. <kbd>Ctrl+G</kbd>로 에디터에서 직접 수정</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s-n">STEP 3</div><h5>구현</h5><p>Plan 모드 해제, 계획대로 코딩+테스트</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s-n">STEP 4</div><h5>커밋</h5><p>설명적 메시지로 커밋 & PR 생성</p></div>
+  </div>
+  <div class="callout warn"><span class="ic">⚖️</span><div><b>계획이 항상 정답은 아니다.</b> 오타 수정·로그 추가·변수명 변경처럼 범위가 명확하고 작은 일은 그냥 시키자. <b>"diff를 한 문장으로 설명할 수 있으면 계획은 건너뛴다."</b> 계획은 접근법이 불확실하거나, 여러 파일을 바꾸거나, 낯선 코드를 다룰 때 빛난다.</div></div>
+
+  <h3 class="sec"><span class="num">3</span>프롬프트에 구체적인 컨텍스트를 담아라</h3>
+  <p>Claude는 의도를 추론할 수 있지만 마음을 읽지는 못한다. <b>구체적일수록 교정 횟수가 줄어든다.</b></p>
+  <div class="grid2">
+    <div class="card"><h4>① 작업 범위 좁히기</h4><p>어떤 파일·어떤 시나리오·테스트 선호를 명시.<br><span style="color:var(--muted)">"foo.py 테스트 추가" → "로그아웃 엣지케이스를 커버하는 foo.py 테스트. mock 금지"</span></p></div>
+    <div class="card"><h4>② 출처를 가리키기</h4><p>답을 줄 수 있는 소스로 안내.<br><span style="color:var(--muted)">"왜 API가 이상해?" → "ExecutionFactory의 git history를 보고 API가 어떻게 생겨났는지 요약해"</span></p></div>
+    <div class="card"><h4>③ 기존 패턴 참조</h4><p>코드베이스의 본보기를 지목.<br><span style="color:var(--muted)">"캘린더 위젯 추가" → "HotDogWidget.php 패턴을 보고 동일하게 캘린더 위젯 구현"</span></p></div>
+    <div class="card"><h4>④ 증상 묘사</h4><p>증상 + 추정 위치 + "고쳐짐"의 정의.<br><span style="color:var(--muted)">"로그인 버그 고쳐" → "세션 만료 후 로그인 실패. src/auth/ 토큰 갱신 확인, 실패 테스트부터 작성 후 수정"</span></p></div>
+  </div>
+  <div class="card">
+    <h4>풍부한 컨텍스트를 주는 5가지 방법</h4>
+    <ul class="tight">
+      <li><b><code>@</code>로 파일 참조</b> — 위치를 설명하지 말고 직접 가리키면 Claude가 먼저 읽는다</li>
+      <li><b>이미지 붙여넣기</b> — 복붙 또는 드래그&드롭</li>
+      <li><b>URL 제공</b> — 문서·API 레퍼런스. <code>/permissions</code>로 자주 쓰는 도메인 허용</li>
+      <li><b>데이터 파이프</b> — <code>cat error.log | claude</code></li>
+      <li><b>Claude가 직접 가져오게</b> — Bash·MCP·파일 읽기로 필요한 맥락을 스스로 끌어오게 지시</li>
+    </ul>
+  </div>
+  <div class="callout tip"><span class="ic">🔎</span><div>모호한 프롬프트도 쓸모가 있다 — 탐색 중일 때. <code>"이 파일에서 뭘 개선하면 좋을까?"</code>는 생각지 못한 것을 끌어낸다.</div></div>
+
+  <h3 class="sec"><span class="num">4</span>환경 구성 — CLAUDE.md / 권한 / 확장</h3>
+
+  <!-- WIDGET: CLAUDE.md builder -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>CLAUDE.md 빌더 — "넣을까 말까?"</h4>
+    <p class="desc">항목을 켜고 끄며 CLAUDE.md "건강 점수"를 확인하세요. 핵심 질문: <b>"이 줄을 지우면 Claude가 실수할까?"</b> 아니라면 빼야 합니다. (✅=좋은 항목, ⚠️=빼야 할 항목)</p>
+    <div class="md-items" id="mdItems"></div>
+    <div class="md-score">
+      <div class="gauge"><div id="mdGauge"></div></div>
+      <span class="md-verdict" id="mdVerdict"></span>
+    </div>
+    <div class="advice" id="mdAdvice" style="background:#f3efe6"></div>
+  </div>
+
+  <table class="tbl">
+    <tr><th>✅ CLAUDE.md에 넣을 것</th><th>❌ 넣지 말 것</th></tr>
+    <tr><td>Claude가 추측 못 할 Bash 명령</td><td>코드를 읽으면 알 수 있는 것</td></tr>
+    <tr><td>기본값과 다른 코드 스타일 규칙</td><td>Claude가 이미 아는 표준 관례</td></tr>
+    <tr><td>테스트 방법·선호 러너</td><td>상세 API 문서(링크로 대체)</td></tr>
+    <tr><td>저장소 에티켓(브랜치명·PR 규칙)</td><td>자주 바뀌는 정보</td></tr>
+    <tr><td>프로젝트 고유 아키텍처 결정</td><td>긴 설명·튜토리얼</td></tr>
+    <tr><td>개발환경 특이사항(필수 env var)</td><td>"깨끗한 코드 작성" 같은 자명한 것</td></tr>
+  </table>
+  <div class="grid2">
+    <div class="card"><h4>📍 CLAUDE.md 위치</h4><ul class="tight">
+      <li><code>~/.claude/CLAUDE.md</code> — 모든 세션 전역</li>
+      <li><code>./CLAUDE.md</code> — 프로젝트(git 체크인, 팀 공유)</li>
+      <li><code>./CLAUDE.local.md</code> — 개인 메모(.gitignore)</li>
+      <li>상위/하위 디렉터리 — 모노레포에서 자동/온디맨드 로드</li>
+    </ul></div>
+    <div class="card"><h4>🛠 시작은 <code>/init</code></h4><p>코드베이스를 분석해 빌드 시스템·테스트 프레임워크·패턴을 감지하고 시작용 CLAUDE.md를 생성. 이후 다듬어 나간다.</p><p><code>@path/to/import</code> 문법으로 다른 파일을 끌어올 수 있다.</p></div>
+  </div>
+  <div class="callout warn"><span class="ic">🚨</span><div><b>비대한 CLAUDE.md는 독이다.</b> 규칙이 노이즈에 묻혀 Claude가 절반을 무시한다. Claude가 규칙을 계속 어긴다면 파일이 너무 긴 것. <b>코드처럼 다뤄라</b> — 정기적으로 가지치기. "IMPORTANT", "YOU MUST"로 강조 가능.</div></div>
+
+  <h4 style="margin:22px 0 4px">권한 줄이기 3가지 + 확장 5종</h4>
+  <div class="grid3">
+    <div class="card"><h4>🔓 권한 완화</h4><ul class="tight"><li><b>Auto 모드</b>: 분류기가 위험만 차단</li><li><b>허용목록</b>: <code>/permissions</code>로 안전 명령 사전 승인</li><li><b>샌드박스</b>: <code>/sandbox</code> OS 격리</li></ul></div>
+    <div class="card"><h4>🧰 CLI 도구</h4><p><code>gh</code>, <code>aws</code>, <code>gcloud</code> 등. CLI는 외부 서비스와 가장 토큰 효율적으로 상호작용. <code>foo --help</code>로 모르는 CLI도 학습시킨다.</p></div>
+    <div class="card"><h4>🔌 MCP 서버</h4><p><code>claude mcp add</code>로 Notion·Figma·DB 연결. 이슈 트래커 기능 구현, DB 쿼리, 모니터링 분석.</p></div>
+    <div class="card"><h4>🪝 훅(Hooks)</h4><p>CLAUDE.md는 "권고", 훅은 "결정론적 보장". <code>.claude/settings.json</code> 또는 <code>/hooks</code>. "edit 후 eslint 실행하는 훅 짜줘".</p></div>
+    <div class="card"><h4>🎯 스킬(Skills)</h4><p><code>.claude/skills/*/SKILL.md</code>. 도메인 지식·반복 워크플로우. 자동 적용되거나 <code>/스킬명</code>으로 호출. 가끔 쓰는 건 CLAUDE.md 대신 스킬로.</p></div>
+    <div class="card"><h4>🤖 서브에이전트 / 플러그인</h4><p><code>.claude/agents/*.md</code> 격리 컨텍스트·전용 도구. <code>/plugin</code> 마켓플레이스. 타입 언어면 코드 인텔리전스 플러그인 설치.</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">5</span>효과적으로 소통하기</h3>
+  <div class="grid2">
+    <div class="card"><h4>🧑‍🏫 코드베이스 질문</h4><p>시니어 엔지니어에게 묻듯 물어라. "로깅은 어떻게 동작해?", "새 API 엔드포인트 어떻게 만들어?", "134번 줄 <code>async move</code>는 무슨 의미?". 별도 프롬프팅 불필요 — 온보딩에 최고.</p></div>
+    <div class="card"><h4>🎤 Claude가 당신을 인터뷰하게</h4><p>큰 기능은 <code>AskUserQuestion</code> 도구로 인터뷰시켜라. 구현·UI/UX·엣지케이스·트레이드오프를 캐묻게 한 뒤 <code>SPEC.md</code> 작성 → <b>새 세션</b>에서 깨끗한 컨텍스트로 실행.</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">6</span>세션 관리 — 빠른 교정 & 컨텍스트</h3>
+  <div class="grid2">
+    <div class="card"><h4>↩️ 빨리 교정하라</h4><ul class="tight">
+      <li><kbd>Esc</kbd> — 진행 중 멈춤(컨텍스트 보존)</li>
+      <li><kbd>Esc</kbd> <kbd>Esc</kbd> / <code>/rewind</code> — 이전 상태로 되돌리기</li>
+      <li>"되돌려" — 변경 취소</li>
+      <li><code>/clear</code> — 무관한 작업 사이 컨텍스트 리셋</li>
+    </ul><p><b>같은 이슈를 2번 넘게 교정했다면</b> 컨텍스트가 실패 시도로 오염된 것 — <code>/clear</code> 후 배운 걸 반영한 더 나은 프롬프트로 새 출발.</p></div>
+    <div class="card"><h4>🧹 컨텍스트를 공격적으로 관리</h4><ul class="tight">
+      <li><code>/clear</code> — 작업 사이 전체 리셋</li>
+      <li><code>/compact &lt;지시&gt;</code> — 일부만/특정 초점으로 요약</li>
+      <li><kbd>Esc</kbd><kbd>Esc</kbd> → "여기부터/까지 요약"</li>
+      <li><code>/btw</code> — 컨텍스트에 안 남는 곁가지 질문</li>
+    </ul></div>
+  </div>
+  <div class="callout tip"><span class="ic">🕵️</span><div><b>조사는 서브에이전트로.</b> "X를 조사하려면 서브에이전트를 써줘" — 별도 컨텍스트에서 파일을 잔뜩 읽고 요약만 보고하므로 메인 대화가 깨끗하게 유지된다. 구현 후 검증에도 활용("엣지케이스를 서브에이전트로 리뷰해줘").</div></div>
+  <div class="card"><h4>⏪ 체크포인트 & 세션 재개</h4><p>모든 프롬프트가 체크포인트를 만든다. <code>/rewind</code>로 대화/코드/둘 다 복원. "위험한 걸 시도해보고 안 되면 되돌리기"가 가능해진다. <span style="color:var(--muted)">(단, Claude 변경분만 추적 — git 대체 아님)</span><br>세션 재개: <code>claude --continue</code>(최근), <code>claude --resume</code>(목록), <code>/rename</code>으로 <code>oauth-migration</code>처럼 명명.</p></div>
+
+  <h3 class="sec"><span class="num">7</span>자동화 & 스케일 — 여러 Claude</h3>
+  <div class="grid2">
+    <div class="card"><h4>⌨️ 비대화 모드</h4><p><code>claude -p "프롬프트"</code> — CI·pre-commit·스크립트에 통합. 출력 포맷: text / <code>--output-format json</code> / <code>stream-json --verbose</code>.</p></div>
+    <div class="card"><h4>🔀 병렬 세션</h4><p>Worktrees(격리 체크아웃), 데스크톱 앱, 웹(클라우드 VM), Agent teams. <b>Writer/Reviewer 패턴</b>: 한 세션이 짜고, 신선한 컨텍스트의 다른 세션이 리뷰.</p></div>
+    <div class="card"><h4>📂 파일 단위 팬아웃</h4><p>대규모 마이그레이션: 파일 목록 생성 → <code>for</code> 루프로 <code>claude -p</code> 호출 → <code>--allowedTools</code>로 권한 제한. 2~3개로 테스트 후 전체 실행.</p></div>
+    <div class="card"><h4>🛡️ 적대적 리뷰 단계</h4><p>완료로 치기 전, 새 컨텍스트 서브에이전트가 <b>diff만</b> 보고 빈틈 보고. 번들 <code>/code-review</code> 스킬. <span style="color:var(--muted)">단, 리뷰어는 늘 뭔가 찾아내니 "정확성/요구사항에 영향 주는 것만" 지시.</span></p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">8</span>흔한 실패 패턴 5가지</h3>
+  <table class="tbl">
+    <tr><th>패턴</th><th>증상</th><th>해결</th></tr>
+    <tr><td>🍳 잡탕 세션</td><td>한 작업 → 무관한 질문 → 다시 첫 작업. 컨텍스트가 잡동사니로 가득</td><td><code>/clear</code></td></tr>
+    <tr><td>🔁 반복 교정</td><td>틀림→교정→여전히 틀림→또 교정. 실패 시도로 오염</td><td>2회 실패 후 <code>/clear</code> + 더 나은 초기 프롬프트</td></tr>
+    <tr><td>📜 과잉 CLAUDE.md</td><td>너무 길어 규칙 절반이 묻힘</td><td>무자비하게 가지치기. 이미 잘하면 삭제 또는 훅으로</td></tr>
+    <tr><td>🤞 믿고 안 본 갭</td><td>그럴듯하지만 엣지케이스 누락</td><td>항상 검증(테스트·스크립트·스크린샷). 검증 못 하면 배포 X</td></tr>
+    <tr><td>♾️ 무한 탐색</td><td>범위 없는 "조사" → 수백 파일로 컨텍스트 가득</td><td>좁게 범위 지정 또는 서브에이전트</td></tr>
+  </table>
+  <div class="callout quote"><span class="ic">🌱</span><div>이 패턴들은 시작점일 뿐 절대 규칙이 아니다. 때론 컨텍스트를 쌓아야 하고, 때론 계획을 건너뛰고, 때론 모호한 프롬프트가 정답이다. <b>무엇이 효과 있었는지 관찰하며 직관을 길러라.</b><span class="who">— 공식 문서 "Develop your intuition"</span></div></div>
+
+  <div class="quiz" data-quiz="1">
+    <h3>🧠 탭 ① 확인 퀴즈</h3>
+    <p class="qsub">공식 베스트 프랙티스를 제대로 이해했는지 확인하세요. (6문항)</p>
+  </div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section class="panel" id="panel-2">
+  <div class="src-head s2">
+    <div class="lbl">SOURCE ② · 실전</div>
+    <h2>Boris가 Claude Code를 쓰는 법</h2>
+    <p>Claude Code 제작자 Boris Cherny가 2026년 1~6월 공유한 105개 팁 (팬 정리본 @carolinacherry). <a href="https://howborisusesclaudecode.com">howborisusesclaudecode.com</a></p>
+  </div>
+
+  <div class="tldr">
+    <b>한 줄 요약 (TL;DR):</b> Boris의 셋업은 의외로 "바닐라"에 가깝다. 하지만 핵심 4축이 모든 걸 관통한다 — <span class="hl">① 많이 병렬화</span>, <span class="hl">② 자율 실행(auto 모드)</span>, <span class="hl">③ 검증으로 품질 2~3배</span>, <span class="hl">④ 실수하면 다시 시키지 말고 CLAUDE.md/스킬에 "적어라"</span>.
+  </div>
+
+  <div class="callout quote"><span class="ic">⭐</span><div>"Claude가 실수할 때마다 나는 다르게 하라고 말하지 않는다. CLAUDE.md에 적거나, 스킬을 만들라고 한다. 이걸 할 수 있으면 Claude는 영원히 돌 수 있다."<span class="who">— Boris Cherny (장기 실행 작업의 단일 최중요 아이디어)</span></div></div>
+
+  <h3 class="sec"><span class="num">1</span>4대 핵심 축</h3>
+  <div class="grid2">
+    <div class="card"><h4>🧬 ① 많이, 병렬로</h4><ul class="tight"><li>5개 Claude를 별도 git 체크아웃/탭(1~5)으로</li><li>이후 <b>worktree</b>가 "단일 최대 생산성 향상"</li><li>웹/모바일에서 5~10개 추가 세션</li><li>"항상 수십 개 Claude가 돌고 있다"</li></ul></div>
+    <div class="card"><h4>🤖 ② 자율 실행</h4><ul class="tight"><li><b>Auto 모드</b>로 권한 프롬프트 제거 → 감시 불필요</li><li><code>/loop</code>·<code>/schedule</code>·<code>/goal</code>로 알아서 돌게</li><li>"코딩 안 할 땐 dispatch한다"</li></ul></div>
+    <div class="card"><h4>✅ ③ 검증 = 품질 2~3배</h4><ul class="tight"><li>"Claude에게 검증 수단을 줘라" — 최중요 팁</li><li>프론트=Chrome 확장, 백=서버 기동, 모바일=시뮬레이터</li><li>claude.ai/code에 올리는 모든 변경을 Claude가 테스트</li></ul></div>
+    <div class="card"><h4>📝 ④ 실수는 "적어라"</h4><ul class="tight"><li>교정 대신 "CLAUDE.md를 업데이트해 다시 안 그러게"</li><li>"Claude는 자기 규칙을 소름 돋게 잘 쓴다"</li><li>대화 교정=일회용 패치 / 규칙=영구 수정</li></ul></div>
+  </div>
+
+  <!-- WIDGET: mode cycler -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>권한 모드 사이클러 — <kbd>Shift</kbd>+<kbd>Tab</kbd></h4>
+    <p class="desc">Boris가 plan 모드 대신 쓰는 핵심. <kbd>Shift</kbd>+<kbd>Tab</kbd>으로 모드를 순환합니다. 각 모드를 눌러 동작을 확인하세요.</p>
+    <div class="mode-cycle" id="modeCycle"></div>
+    <div class="out-panel" id="modeOut"></div>
+  </div>
+
+  <!-- WIDGET: effort selector -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>Effort(추론 강도) 선택기 — <code>/effort</code></h4>
+    <p class="desc">토큰을 더 쓰면 더 똑똑해지지만 한도를 빨리 소진합니다. Opus 4.8 기준 기본은 <b>high</b>, 어려운/장기 작업엔 <b>xhigh</b>. 각 레벨을 눌러보세요.</p>
+    <div class="mode-cycle" id="effCycle"></div>
+    <div class="mini-bars">
+      <div class="mb"><div class="lbl"><span>지능/깊이</span><span id="effIntV"></span></div><div class="track"><div id="effInt" style="background:var(--violet)"></div></div></div>
+      <div class="mb"><div class="lbl"><span>토큰 사용</span><span id="effTokV"></span></div><div class="track"><div id="effTok" style="background:var(--clay)"></div></div></div>
+      <div class="mb"><div class="lbl"><span>속도</span><span id="effSpdV"></span></div><div class="track"><div id="effSpd" style="background:var(--green)"></div></div></div>
+    </div>
+    <div class="out-panel" id="effOut"></div>
+  </div>
+
+  <h3 class="sec"><span class="num">2</span>컨텍스트 관리의 정수</h3>
+  <div class="grid2">
+    <div class="card"><h4>⏪ 교정보다 <code>/rewind</code></h4><p>좋은 컨텍스트 관리의 신호. 잘못된 길로 가면 "안 됐어, X로 해" 하지 말고 — <b>되돌린 뒤 배운 걸 담아 다시 프롬프트.</b></p><p style="font-size:12.5px;color:var(--muted)">교정: 맥락 = 파일읽기+실패시도+교정+수정 / 되돌리기: 맥락 = 파일읽기+더 나은 프롬프트+수정</p></div>
+    <div class="card"><h4>🗜️ <code>/compact</code> vs <code>/clear</code></h4><p><b>/compact</b>(손실 요약): 빠르고 흐름 유지, 디테일은 흐릿. <code>/compact 인증 리팩터에 집중</code>처럼 힌트.<br><b>/clear</b>(직접 정리): 새 작업은 새 세션. 관련 작업은 힌트와 함께 <code>/compact</code>.</p></div>
+    <div class="card"><h4>🪟 컨텍스트 미니멀리즘</h4><p>"context engineering → context minimalism". 최소 시스템 프롬프트 + 최소 도구를 주고 <b>모델이 알아서 컨텍스트를 끌어오게</b> 하라. 단, 미니멀 ≠ 모호 — 목표는 주되 마이크로 단계는 주지 말 것.</p></div>
+    <div class="card"><h4>📉 auto-compact 임계값 낮추기</h4><p>1M 모델도 300~400K 토큰에서 "컨텍스트 로트". <code>CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000 claude</code>로 더 일찍 압축(권장 타협점 400K).</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">3</span>프롬프팅 레벨업 — 위임 마인드</h3>
+  <div class="callout quote"><span class="ic">🎯</span><div>"모델은 줄 단위로 안내하는 페어 프로그래머가 아니라, <b>위임하는 엔지니어</b>처럼 대할 때 가장 잘한다."<span class="who">— Cat Wu (Opus 4.7)</span></div></div>
+  <div class="grid3">
+    <div class="card"><h4>전체 맥락을 처음에</h4><p>첫 턴에 <b>목표·제약·수용기준</b> 3가지. 그러면 문제 공간 전체를 계획한다.</p></div>
+    <div class="card"><h4>밀어붙이기</h4><p>"이 변경을 나에게 따져 물어봐", "이게 작동함을 증명해", "지금 아는 걸 다 동원해 우아하게 다시 구현해".</p></div>
+    <div class="card"><h4>효율적 기본값</h4><p>Opus 4.8은 high 기본. 효율은 같되 더 똑똑. 어려운 건 <code>/effort xhigh</code>, 가장 어려운 건 max(현 세션만 적용).</p></div>
+  </div>
+
+  <!-- WIDGET: prompt toggle -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>위임형 브리핑 — 모호함 ↔ 전체 맥락</h4>
+    <p class="desc">버튼을 눌러 "감시형 지시"와 "위임형 브리핑(목표·제약·수용기준)"을 비교하세요.</p>
+    <div class="ptoggle"><button class="on" data-p="bad">😵 감시형(잦은 개입)</button><button data-p="good">🚀 위임형(자율 실행)</button></div>
+    <div id="pOut"></div>
+  </div>
+
+  <h3 class="sec"><span class="num">4</span>워크플로우 진화사 — plan 모드에서 dynamic workflow까지</h3>
+  <div class="card">
+    <p style="margin:0 0 10px"><b>Boris의 한 해를 관통한 큰 흐름:</b> 모델이 똑똑해질수록 "사람이 통제하던 것"을 모델에 넘겼다.</p>
+    <div class="flow">
+      <div class="step"><div class="s-n">~Opus 4.5</div><h5>Plan 모드</h5><p>명시적 계획으로 궤도 유지</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="s-n">Opus 4.6+</div><h5>Auto 모드</h5><p>계획 불필요, 분류기가 권한 처리</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="s-n">4.7</div><h5>/goal · agent view</h5><p>조건 충족까지 실행, 여러 에이전트 한눈에</p></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="s-n">4.8</div><h5>Dynamic Workflows</h5><p>한 패스에 안 맞는 거대 작업</p></div>
+    </div>
+  </div>
+  <div class="callout warn"><span class="ic">📌</span><div><b>"Auto 모드가 plan 모드를 은퇴시켰다."</b> Boris는 1년 넘게 plan 모드를 안 쓴다. "Opus 4 ~ 4.5엔 정말 중요했지만, 4.6부터, 확실히 4.7부터는 필요 없다." (단, 검토용 산출물이 필요해 plan 모드를 유지하는 것도 괜찮다.)</div></div>
+
+  <div class="card">
+    <h4>🌀 Dynamic Workflows — "use a workflow"</h4>
+    <p>한 패스에 너무 큰 작업을, 수백 개 병렬 서브에이전트로 처리하고 <b>보고 전에 검증</b>까지. 트리거는 정확히 <code>"use a workflow"</code> (그냥 "workflow"는 오작동이 많아 변경됨). <b>auto 모드 필수</b> — 단 하나의 권한 프롬프트가 전체를 멈춘다.</p>
+    <p style="margin:8px 0 4px"><b>고치는 3가지 실패 모드:</b></p>
+    <ul class="tight">
+      <li><b>에이전트 게으름</b>: 50개 중 20개 처리하고 "완료" 선언 → 결정론적 루프로 해결</li>
+      <li><b>자기 편향</b>: 자기 결과를 선호 → 다른 에이전트가 채점</li>
+      <li><b>목표 표류</b>: 요약 반복으로 원목표 희석 → 각 에이전트가 작은 목표 하나만</li>
+    </ul>
+    <p style="margin:8px 0 4px"><b>Claude가 조합하는 6가지 패턴:</b> 분류-후-실행 · 팬아웃-후-종합 · 적대적 검증 · 생성-후-필터 · 토너먼트 · 완료까지-반복. ("ultracode"로 워크플로우 생성을 보장)</p>
+  </div>
+
+  <h3 class="sec"><span class="num">5</span>매일 쓰는 강력 기능 사전</h3>
+  <table class="tbl feat-table">
+    <tr><th>명령/기능</th><th>무엇을 / 언제</th></tr>
+    <tr><td><code>/loop [간격] /작업</code></td><td>로컬에서 작업을 반복 실행(최대 며칠). 예: <code>/loop 5m /babysit</code>(PR 자동 관리)</td></tr>
+    <tr><td><code>/schedule</code></td><td>클라우드 잡 — 노트북 닫혀도 실행. 일일 문서 업데이트·CI 자동 해결</td></tr>
+    <tr><td><code>/goal &lt;조건&gt;</code></td><td>조건이 참이 될 때까지 멈추지 않음. "Ralph 루프 내장". 학습 튜터로도 활용</td></tr>
+    <tr><td><code>/btw</code></td><td>Claude가 일하는 중 곁가지 질문(단일 턴, 컨텍스트 유지, 기록 안 남음)</td></tr>
+    <tr><td><code>/simplify</code> · <code>/batch</code></td><td>변경 코드 품질 개선 / 수십~수백 worktree 에이전트로 병렬 마이그레이션</td></tr>
+    <tr><td><code>/focus</code> · Recaps</td><td>중간 과정 숨기고 결과만 / 자리 비운 사이 무슨 일이 있었는지 요약</td></tr>
+    <tr><td>worktree</td><td><code>claude --worktree</code>(또는 <code>-w</code>), Desktop 체크박스, 에이전트 <code>isolation: worktree</code></td></tr>
+    <tr><td>모바일·이동</td><td><code>claude agents</code>(여러 세션 한 목록), <code>--teleport</code>/<code>remote-control</code>, iMessage·음성</td></tr>
+    <tr><td><code>--add-dir</code> · <code>--agent</code> · <code>--bare</code></td><td>다른 폴더 접근 / 커스텀 시스템 프롬프트·도구 / SDK 시작 최대 10배 가속</td></tr>
+  </table>
+
+  <h3 class="sec"><span class="num">6</span>커스터마이징 (팀과 공유 가능)</h3>
+  <div class="grid3">
+    <div class="card"><h4>터미널/외관</h4><p><code>/config</code>(테마·출력 스타일), <code>/statusline</code>(컨텍스트·비용 표시), <code>/terminal-setup</code>, <code>/vim</code>, <code>/keybindings</code>, <code>/color</code></p></div>
+    <div class="card"><h4>훅 라이프사이클</h4><p>SessionStart · PreToolUse · PermissionRequest · Stop · PostToolUse · <b>PostCompact</b>. "끝나면 계속 진행하라고 찔러주기" 등</p></div>
+    <div class="card"><h4>settings.json</h4><p>37개 설정 · 84개 env var. git 체크인하면 팀·하위폴더·기업 전체에 적용. 마켓플레이스 자동 추가</p></div>
+  </div>
+  <div class="callout tip"><span class="ic">📈</span><div><b>복리 엔지니어링(Compounding Engineering):</b> PR에서 <code>@.claude</code>를 태그하면 학습이 CLAUDE.md에 규칙으로 추가된다. 하루 1번 이상 하는 일은 스킬/커맨드로. 에러율이 시간이 갈수록 떨어진다.</div></div>
+
+  <div class="quiz" data-quiz="2">
+    <h3>🧠 탭 ② 확인 퀴즈</h3>
+    <p class="qsub">Boris의 실전 철학을 점검하세요. (7문항)</p>
+  </div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section class="panel" id="panel-3">
+  <div class="src-head s3">
+    <div class="lbl">SOURCE ③ · 영상(25분)</div>
+    <h2>Claude Code best practices — 작동 원리</h2>
+    <p>발표: Cal Rueb (Anthropic Applied AI). "Code w/ Claude" 컨퍼런스(2025.5.22). <a href="https://www.youtube.com/watch?v=gv0WHhKelSE">youtube.com/watch?v=gv0WHhKelSE</a></p>
+  </div>
+
+  <div class="tldr">
+    <b>한 줄 요약 (TL;DR):</b> "도구가 어떻게 작동하는지 알면 더 잘 쓴다." Claude Code는 <span class="hl">터미널에서 모든 걸 하는 동료</span>이자, <span class="hl">순수 에이전트</span>(지시 + 강력한 도구 + 끝날 때까지 루프)다. 인덱싱/RAG 대신 <b>agentic search</b>로 코드베이스를 탐험한다.
+  </div>
+
+  <div class="callout quote"><span class="ic">🧑‍💻</span><div>"Claude Code는 GUI는 절대 안 만지고 터미널에서 뭐든 해내는 동료 같다. 주니어 시절 멘토 Tony가 터미널과 Vim으로 마법을 부리던 걸 보며 '나도 저렇게 되고 싶다' 했는데 — Claude Code는 <b>Tony를 항상 옆에 두는 것</b>과 같다."<span class="who">— Cal Rueb</span></div></div>
+
+  <h3 class="sec"><span class="num">1</span>내부 작동 원리 — "단순하지만 작동하는 것"</h3>
+  <div class="card">
+    <p>Anthropic의 철학은 "<b>the simple thing that works</b>". Claude Code는 매우 순수한 에이전트다. Anthropic에서 "에이전트"란:</p>
+    <div class="flow">
+      <div class="step"><div class="s-n">①</div><h5>지시(Instructions)</h5><p>가벼운 시스템 프롬프트</p></div>
+      <div class="arrow">+</div>
+      <div class="step"><div class="s-n">②</div><h5>강력한 도구</h5><p>파일 생성·편집, 터미널, MCP</p></div>
+      <div class="arrow">+</div>
+      <div class="step"><div class="s-n">③</div><h5>루프</h5><p>"끝났다"고 판단할 때까지 스스로 반복</p></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>🔍 인덱싱 없는 "agentic search"</h4><p>코드베이스를 embedding·RAG로 색인하지 <b>않는다</b>. 새 팀원이 코드를 탐험하듯, <code>glob</code>·<code>grep</code>·<code>find</code> 같은 도구로 검색→결과 확인→"몇 가지 더 봐야겠다"→다시 검색. 사람과 같은 방식.</p></div>
+    <div class="card"><h4>🛡️ 그 위의 얇은 층</h4><p>① Claude가 일하는 걸 보는 <b>가벼운 UI</b>, ② 위험할 때 사람을 끼어들게 하는 <b>권한 시스템</b>, ③ <b>보안</b>. 모델이 Anthropic API뿐 아니라 AWS Bedrock·GCP Vertex로도 제공돼 원하는 방식으로 소비 가능.</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">2</span>좋은 사용 사례 — "거의 모든 것에 강하다"</h3>
+  <div class="grid3">
+    <div class="card"><h4>🧭 발견·온보딩</h4><p>새 코드베이스에 투입됐을 때 "이 기능 어디 구현됐어?", "git history 보고 이 코드의 변천사를 이야기해줘". 적응을 가속.</p></div>
+    <div class="card"><h4>🤝 생각 파트너</h4><p>바로 코딩 말고: "구현 방법을 찾아 2~3가지 옵션만 보고해. <b>아직 파일 쓰지 마.</b>" 검증 후 진행.</p></div>
+    <div class="card"><h4>🏗️ 빌딩</h4><p>0→1(빈 디렉터리에서 앱/게임)과 기존 코드베이스 둘 다. 높은 단위 테스트 커버리지, 좋은 커밋/PR 메시지.</p></div>
+    <div class="card"><h4>🚀 배포·SDK</h4><p>헤드리스/프로그래밍 사용. CI/CD·GitHub Actions에 코딩 에이전트를 "뿌리기".</p></div>
+    <div class="card"><h4>🐛 지원·스케일</h4><p>디버깅 가속. 큰 마이그레이션(구버전 Java→신버전, PHP→React)을 "소화 가능"하게.</p></div>
+    <div class="card"><h4>⌨️ CLI의 달인</h4><p>git·docker·BigQuery에 강함. "엉킨 rebase에서 날 꺼내줘" — 터미널 작업은 다 잘한다.</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">3</span>영상이 짚은 베스트 프랙티스</h3>
+  <div class="grid2">
+    <div class="card"><h4>📄 CLAUDE.md = 공유 기억</h4><p>에이전트엔 메모리가 없다. 시작 시 작업 디렉터리의 CLAUDE.md가 프롬프트에 삽입돼 "개발자가 남긴 중요한 지시"로 전달된다. 테스트 실행법·프로젝트 개요·스타일 가이드 등. 프로젝트(체크인)/홈 디렉터리에 배치.</p></div>
+    <div class="card"><h4>🔐 권한 관리</h4><p>읽기/검색은 그냥 진행, 쓰기/bash는 승인 UI. <kbd>Shift</kbd>+<kbd>Tab</kbd> <b>auto-accept</b> 모드, 설정에서 <code>npm run test</code> 같은 명령 상시 승인. "권한을 만지작거리는 게 속도를 올린다".</p></div>
+    <div class="card"><h4>🔌 통합: CLI &gt; MCP</h4><p>GitHub의 <code>gh</code>처럼 CLI로 일을 넘겨라. <b>잘 알려지고 문서화된 도구라면 MCP보다 CLI 설치를 권장.</b> 내부 도구도 CLAUDE.md로 알려준다.</p></div>
+    <div class="card"><h4>🧮 컨텍스트 관리(200K)</h4><p>우하단 경고가 뜨면 2가지: <code>/clear</code>(CLAUDE.md만 남기고 초기화) 또는 <code>/compact</code>("다른 개발자에게 넘긴다"며 요약 → 다음 세션의 씨앗). compact는 많이 튜닝됨.</p></div>
+  </div>
+  <div class="card">
+    <h4>⚙️ 워크플로우 팁</h4>
+    <ul class="tight">
+      <li><b>계획 & to-do</b>: "버그 고쳐" 대신 "원인 찾아 <b>계획</b>만 말해줘" → 검증 가능. to-do 리스트가 이상하면 <kbd>Esc</kbd>로 수정</li>
+      <li><b>스마트 바이브 코딩</b>: TDD, 작은 변경+테스트, TypeScript/lint 체크, <b>자주 커밋</b>(잘못되면 되돌리기)</li>
+      <li><b>스크린샷</b>: 멀티모달이므로 <code>mock.png</code>를 붙여넣고 "이대로 만들어"</li>
+      <li><b>고급</b>: 여러 Claude 동시 운영(tmux/탭), <kbd>Esc</kbd>로 개입, <kbd>Esc</kbd> 두 번으로 <b>대화 거슬러 올라가기</b>(숨은 기능), 한계 느끼면 MCP, 헤드리스 자동화</li>
+    </ul>
+  </div>
+
+  <!-- WIDGET: prompt compare (thought partner) -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>"바로 코딩" vs "생각 파트너" 비교</h4>
+    <p class="desc">Cal이 강조한 과소평가된 패턴. 토글해서 차이를 보세요.</p>
+    <div class="ptoggle"><button class="on" data-p3="bad">⚡ 바로 시키기</button><button data-p3="good">🧠 생각 파트너로</button></div>
+    <div id="p3Out"></div>
+  </div>
+
+  <h3 class="sec"><span class="num">4</span>"항상 새로운 것을 따라가라" — 영상 당시의 신기능</h3>
+  <div class="grid2">
+    <div class="card"><h4>🧠 도구 호출 사이의 사고</h4><p>과거 모델은 도구 호출 <b>사이</b>엔 사고하지 않았다(정작 그때가 제일 중요). <b>Claude 4부터</b> 도구 호출 사이에 사고 가능 → 프롬프트에 "think hard"를 넣으면 회색 텍스트로 사고가 보인다.</p></div>
+    <div class="card"><h4>🔧 모델·통합</h4><p><code>/model</code>·<code>/config</code>로 모델 전환(당시 기본 Sonnet → Opus). VS Code·JetBrains 통합(열린 파일 인지). 공개 GitHub 저장소의 <b>changelog를 주 1회</b> 확인.</p></div>
+  </div>
+  <div class="callout tip"><span class="ic">🗂️</span><div><b>Q&A 인사이트:</b> CLAUDE.md는 기본적으로 <b>현재 작업 디렉터리</b>의 것만 읽는다(모노레포 컨텍스트 폭발 방지). 자식 디렉터리 것은 관련 시 탐색 중 읽고, <code>@</code>로 다른 파일을 항상 끌어올 수 있다. 멀티 에이전트 협업은 <b>공유 마크다운 파일</b>(<code>ticket.md</code>)에 상태를 쓰고 다른 Claude가 읽게 하는 방식이 "오늘 할 수 있는 최선".</div></div>
+
+  <div class="quiz" data-quiz="3">
+    <h3>🧠 탭 ③ 확인 퀴즈</h3>
+    <p class="qsub">Claude Code의 작동 원리를 이해했는지 확인하세요. (7문항)</p>
+  </div>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section class="panel" id="panel-4">
+  <div class="src-head s4">
+    <div class="lbl">SOURCE ④ · 영상(27분)</div>
+    <h2>7시간 공식 코스를 27분으로</h2>
+    <p>발표: David Ondrej. Anthropic 공식 "Claude Code in Action" 코스 압축 + 500시간 사용 경험. <a href="https://www.youtube.com/watch?v=XuSFUvUdvQA">youtube.com/watch?v=XuSFUvUdvQA</a></p>
+  </div>
+
+  <div class="tldr">
+    <b>한 줄 요약 (TL;DR):</b> 공식 코스는 4부 — ① 코딩 어시스턴트란? ② 왜 Claude Code? ③ 파트너로 함께 일하기 ④ 최대한 끌어내기. 코어 모델: <span class="hl">LM + 도구 = 컨텍스트 수집 → 계획 → 행동 → 반복</span>. 설치부터 <code>/init</code>·MCP·훅·SDK까지 손에 익히는 핸즈온.
+  </div>
+
+  <!-- WIDGET: loop stepper -->
+  <div class="widget">
+    <span class="wtag">🧪 인터랙티브</span>
+    <h4>코딩 어시스턴트의 핵심 루프</h4>
+    <p class="desc">왜 "강력한 도구"가 필수인지 — LM 혼자선 ①·③을 못 합니다. ▶ 버튼으로 루프를 한 단계씩 돌려보세요.</p>
+    <div class="loop" id="loopWidget">
+      <div class="lstep" data-i="0"><div class="e">📥</div><h5>① 컨텍스트 수집</h5><p>read_file 등 도구 필요</p></div>
+      <div class="larr">→</div>
+      <div class="lstep" data-i="1"><div class="e">🧩</div><h5>② 계획 수립</h5><p>LM의 추론</p></div>
+      <div class="larr">→</div>
+      <div class="lstep" data-i="2"><div class="e">⚡</div><h5>③ 행동</h5><p>edit_file 등 도구 필요</p></div>
+      <div class="larr">↻</div>
+    </div>
+    <div style="text-align:center;margin-top:8px"><button class="eff-btn" id="loopBtn">▶ 다음 단계</button></div>
+    <div class="out-panel" id="loopOut" style="margin-top:12px"></div>
+  </div>
+
+  <h3 class="sec"><span class="num">1</span>코딩 어시스턴트란? + 왜 강력한가</h3>
+  <div class="card">
+    <p>코딩 어시스턴트 = <b>언어 모델(LM) + 도구 집합</b>. LM은 추론만으론 외부 세계(환경)와 상호작용 못 한다. 그래서 컨텍스트 수집엔 <code>read_file</code>, 행동엔 <code>edit_file</code> 같은 도구가 필요. <b>강한 어시스턴트 = 강한 모델 + 많은 강력한 도구.</b> Claude Code엔 <code>agent</code>(서브에이전트 실행)·<code>bash</code>·<code>edit</code> 등 내장 도구가 풍부하다.</p>
+  </div>
+  <table class="tbl">
+    <tr><th>데모</th><th>무엇을 보여줬나</th></tr>
+    <tr><td>⚡ 최적화</td><td><code>chalk</code> 라이브러리(주 4억 다운로드) 벤치마크 → 한 유스케이스에서 <b>3.9배 속도 개선</b> 발견·수정</td></tr>
+    <tr><td>📊 데이터 분석</td><td>스트리밍 CSV를 Jupyter 노트북에서 분석 → 그래프·차트로 이탈(churn) 시각화</td></tr>
+    <tr><td>🎨 UI 스타일링</td><td><b>Playwright MCP</b>로 브라우저 제어 → 스크린샷 찍고 디자인 개선을 반복(코드뿐 아니라 "느낌"까지)</td></tr>
+    <tr><td>🔁 CI/CD</td><td>GitHub의 모든 PR을 자동 리뷰</td></tr>
+  </table>
+
+  <h3 class="sec"><span class="num">2</span>설치 & 첫 셋업</h3>
+  <div class="flow">
+    <div class="step"><div class="s-n">1</div><h5>설치</h5><p>claude.com의 <code>curl</code> 명령을 터미널에</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s-n">2</div><h5>폴더로 이동</h5><p><code>cd</code>로 프로젝트 폴더에(다른 디렉터리 사고 방지)</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s-n">3</div><h5>실행</h5><p><code>claude</code> 입력 → "이 폴더 신뢰?" Yes</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="s-n">4</div><h5><code>/init</code></h5><p>코드베이스 분석 → claude.md 자동 생성</p></div>
+  </div>
+  <div class="callout tip"><span class="ic">📝</span><div><b><code>/init</code>이 만드는 claude.md</b>는 Claude Code의 "시스템 프롬프트" 역할 — 아키텍처·핵심 파일·컨벤션·기술 스택 요약. 핵심: <b>모든 요청에 자동 포함</b>되어 복붙이 필요 없다. (영상에선 100여 줄 생성)<br>IDE도 cursor도 필요 없이 <b>터미널만</b>으로 동작하며, 영어(또는 한국어) 평문으로 쓴다.</div></div>
+
+  <h3 class="sec"><span class="num">3</span>컨텍스트 다루기 — @ / 메모리 / Escape / compact</h3>
+  <div class="grid2">
+    <div class="card"><h4><code>@</code>로 파일 멘션</h4><p><code>@schema.prisma</code>, <code>@package.json</code>처럼 특정 파일을 컨텍스트에 추가. 특정 작업을 할 땐 관련 파일을 반드시 태그. 핵심 파일은 claude.md에 "이 파일에 DB 전부 있으니 먼저 읽어"라고 적어두기.</p></div>
+    <div class="card"><h4>메모리: <code>#</code> → <code>/memory</code></h4><p>예전엔 <code>#</code>로 claude.md 끝에 메모 추가(예: "항상 TypeScript 써"). <b>현재는 <code>#</code>가 동작 안 함</b> — <code>/memory</code>로 프로젝트/유저 메모리를 편집. "뭔가 기억시키려면 claude.md에 추가"가 안전.</p></div>
+    <div class="card"><h4><kbd>Esc</kbd>로 중단</h4><p>응답 도중 멈춰 방향을 바로잡거나 맥락을 더 주고 다시 시킨다.</p></div>
+    <div class="card"><h4><code>/compact</code></h4><p>긴 세션에서 학습된 지식은 최대한 보존하며 대화를 요약 → 컨텍스트 윈도우를 비워 rate limit 절약·응답 가속. <code>/</code>를 누르면 모든 커맨드가 보인다.</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">4</span>커스텀 커맨드 · MCP · GitHub</h3>
+  <div class="card">
+    <h4>⌨️ 커스텀 슬래시 커맨드</h4>
+    <p><code>.claude/commands/</code>에 <code>이름.md</code> 파일을 만들면 <code>/이름</code>으로 호출된다. (영상: 10초 만에 <code>/testing</code> 생성) <b>같은 프롬프트를 반복한다면 커맨드로 만들어라.</b> <code>$ARGUMENTS</code>로 런타임 인자를 받는다 — 프롬프트 중간에 들어가, "특정 PR 리뷰"·"특정 기능 스펙 생성"에 유용. (새 커맨드는 재시작해야 로드)</p>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>🔌 MCP 서버</h4><p>Claude Code에 새 능력(도구)을 추가. 로컬/원격 실행. <b>Playwright MCP</b>=브라우저 제어(클릭·스크린샷·UI 테스트), <b>N8N MCP</b>=최신 노드 문서로 평문 프롬프트만으로 전체 자동화(329줄 JSON) 생성.</p></div>
+    <div class="card"><h4>🐙 GitHub 통합</h4><p><code>/install-github-app</code> → 현재 저장소 선택·권한 부여. PR/이슈에서 <code>@claude</code> 멘션으로 작업 배정·리뷰. 이후 CLI를 떠나지 않고 <b>커밋 푸시·PR 오픈·리뷰 코멘트 응답</b>까지.</p></div>
+  </div>
+
+  <h3 class="sec"><span class="num">5</span>훅(Hooks) & SDK — 고급</h3>
+  <div class="grid2">
+    <div class="card"><h4>🪝 훅: 도구 호출 전/후 스크립트</h4>
+      <ul class="tight">
+        <li><b>pre-tool 훅</b>: 도구 호출 <b>전</b>. <code>.env</code> 같은 민감 파일 읽기나 특정 파일 수정을 <b>차단</b></li>
+        <li><b>post-tool 훅</b>: 도구 호출 <b>후</b>. 소리 알림, 타입 에러 체크 등</li>
+        <li>유용한 훅 ①: <b>TypeScript 체커</b> <code>tsc --noemit</code>를 매 편집 후 실행</li>
+        <li>유용한 훅 ②: <b>중복 코드 방지</b> — 2번째 Claude로 이미 존재하는 코드인지 검사</li>
+      </ul>
+    </div>
+    <div class="card"><h4>🧩 SDK = Agent SDK</h4><p>Claude Code의 프로그래밍 인터페이스 — CLI + TypeScript/Python 라이브러리. 같은 능력을 자기만의 특화 셋업으로(예: 법률 계약 분석 에이전트). <b>Claude Code는 오픈소스가 아니다.</b> 초보일수록 문서를 더 읽어라 — 문서는 친숙하지 않은 사람을 위한 것.</p></div>
+  </div>
+  <div class="callout warn"><span class="ic">📁</span><div><b>훅의 함정 — 절대 경로:</b> Anthropic은 훅 스크립트에 <b>절대 경로</b>를 권장하는데, 경로는 머신마다 달라 <code>settings.json</code>을 그대로 공유 못 한다. 해결: 템플릿에 <code>$PWD</code> 플레이스홀더를 쓰고 실제 경로로 치환하는 스크립트를 돌린다. (<code>pwd</code>로 절대 경로 확인)</div></div>
+
+  <div class="callout warn"><span class="ic">⏱️</span><div><b>"AI는 너무 빨리 변한다" — 영상 속 outdated 주의:</b> 과거엔 <code>think</code> / <code>think hard</code> / <code>ultra think</code>로 추론 강도를 올렸지만, <b>지금은 사실상 항상 최대로 사고</b>(ultra think 트릭은 더 이상 동작 안 함). <code>#</code> 메모리 컨벤션도 폐지 → <code>/memory</code> 사용. 항상 최신 버전을 써라.</div></div>
+
+  <div class="card">
+    <h4>🎛️ plan 모드 vs thinking 모드 (개념 구분)</h4>
+    <p><b>plan 모드 = 폭(breadth)</b>: <kbd>Shift</kbd>+<kbd>Tab</kbd>으로 모드 토글(auto-accept=보라색 / plan / default). 더 많은 파일을 연구하고 계획하되 <b>아무것도 바꾸지 않는다</b>. &nbsp; <b>thinking 모드 = 깊이(depth)</b>: 추론량(think→ultra think). 둘은 상호보완적. <span style="color:var(--muted)">(단 thinking 강제는 현재 기본 최대화로 무의미)</span></p>
+  </div>
+
+  <div class="quiz" data-quiz="4">
+    <h3>🧠 탭 ④ 확인 퀴즈</h3>
+    <p class="qsub">핸즈온 핵심을 점검하세요. (7문항)</p>
+  </div>
+</section>
+
+<!-- ============ CHEAT SHEET (always available) ============ -->
+<details class="cheat">
+  <summary>📌 전체 명령어 & 단축키 치트시트 (펼치기)</summary>
+  <div class="cbody">
+    <div class="cgrid">
+      <div>
+        <h5>세션 · 컨텍스트</h5>
+        <ul>
+          <li><code>/init</code><span>CLAUDE.md 자동 생성</span></li>
+          <li><code>/clear</code><span>컨텍스트 전체 리셋</span></li>
+          <li><code>/compact &lt;힌트&gt;</code><span>대화 요약</span></li>
+          <li><code>/rewind</code> · <kbd>Esc</kbd><kbd>Esc</kbd><span>이전 상태로 되돌리기</span></li>
+          <li><kbd>Esc</kbd><span>진행 중 중단</span></li>
+          <li><code>/btw</code><span>기록 안 남는 곁가지 질문</span></li>
+          <li><code>/memory</code><span>프로젝트/유저 메모리 편집</span></li>
+          <li><code>--continue</code> / <code>--resume</code><span>세션 재개</span></li>
+        </ul>
+        <h5>모드 · 추론</h5>
+        <ul>
+          <li><kbd>Shift</kbd>+<kbd>Tab</kbd><span>plan→auto→normal 순환</span></li>
+          <li><code>/model</code> · <code>/config</code><span>모델·설정 변경</span></li>
+          <li><code>/effort</code><span>low·medium·high·xhigh·max</span></li>
+          <li><code>/fast</code><span>Opus 4.8 빠른 모드</span></li>
+          <li><code>/focus</code><span>중간 과정 숨기고 결과만</span></li>
+        </ul>
+      </div>
+      <div>
+        <h5>자율 · 병렬 · 워크플로우</h5>
+        <ul>
+          <li><code>/goal &lt;조건&gt;</code><span>조건 충족까지 실행</span></li>
+          <li><code>/loop [간격] /작업</code><span>로컬 반복 실행</span></li>
+          <li><code>/schedule</code><span>클라우드 스케줄 잡</span></li>
+          <li>"use a workflow"<span>dynamic workflow 트리거</span></li>
+          <li><code>/batch</code> · <code>/simplify</code><span>병렬 마이그레이션·품질 개선</span></li>
+          <li><code>claude --worktree</code> / <code>-w</code><span>격리 worktree</span></li>
+          <li><code>claude agents</code><span>여러 세션 한 목록</span></li>
+          <li>"use subagents"<span>서브에이전트로 위임</span></li>
+        </ul>
+        <h5>확장 · 통합</h5>
+        <ul>
+          <li><code>/permissions</code> · <code>/sandbox</code><span>권한·격리</span></li>
+          <li><code>claude mcp add</code><span>MCP 서버 연결</span></li>
+          <li><code>/install-github-app</code><span>GitHub 통합</span></li>
+          <li><code>/hooks</code><span>훅 설정 보기</span></li>
+          <li><code>@파일</code> / <code>/add-dir</code><span>파일·폴더 컨텍스트</span></li>
+          <li><code>claude -p "..."</code><span>비대화(헤드리스) 모드</span></li>
+          <li><code>/statusline</code> · <code>/vim</code><span>상태줄·Vim 모드</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</details>
+
+</main>
+
+<div class="prog-wrap">
+  <div class="pl"><span>📈 학습 진도</span><span id="progPct">0%</span></div>
+  <div class="prog-track"><div id="progBar"></div></div>
+  <small id="progNote">탭을 열고 퀴즈를 풀면 올라갑니다</small>
+</div>
+
+<footer>
+  <div class="wrap">
+    Claude Code 마스터 자습서 · 4대 소스(공식 문서 · Boris · Cal Rueb 영상 · David Ondrej 영상) 통합 정리<br>
+    학습 진도는 이 브라우저에 저장됩니다. 즐겁게 공부하세요! 🎓
+  </div>
+</footer>
+
+<script>
+/* ---------------- TAB SWITCHING ---------------- */
+const tabBtns=[...document.querySelectorAll('.tab-btn')];
+const panels=[...document.querySelectorAll('.panel')];
+const visited=new Set(JSON.parse(localStorage.getItem('cc_visited')||'[]'));
+function showTab(n){
+  tabBtns.forEach(b=>b.classList.toggle('active',b.dataset.tab===n));
+  panels.forEach(p=>p.classList.toggle('active',p.id==='panel-'+n));
+  visited.add(n);localStorage.setItem('cc_visited',JSON.stringify([...visited]));
+  updateProgress();window.scrollTo({top:0,behavior:'smooth'});
+}
+tabBtns.forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+visited.add('1');
+
+/* ---------------- CONTEXT SIMULATOR ---------------- */
+const ctxR=document.getElementById('ctxRange');
+function ctxUpdate(){
+  const p=+ctxR.value;
+  document.getElementById('ctxFill').style.width=p+'%';
+  document.getElementById('ctxPct').textContent=p+'%';
+  document.getElementById('ctxTok').textContent=Math.round(p*2)+'K';
+  const fill=document.getElementById('ctxFill');
+  const perf=document.getElementById('ctxPerf');
+  const adv=document.getElementById('ctxAdvice');
+  let c,perfTxt,advTxt,advBg;
+  if(p<50){c='var(--green)';perfTxt='정상';advTxt='✅ 여유 있음. 한 가지 작업에 깊이 몰입 중이면 컨텍스트를 그대로 쌓아도 좋습니다.';advBg='var(--green-soft)';}
+  else if(p<75){c='var(--amber)';perfTxt='슬슬 주의';advTxt='🟡 무관한 내용이 끼어들기 시작했다면 지금이 정리 타이밍. 작업이 바뀌면 <b>/clear</b>를 고려하세요.';advBg='var(--amber-soft)';}
+  else if(p<88){c='#e08a3c';perfTxt='저하 시작';advTxt='🟠 모델이 초반 지시를 "잊기" 시작합니다. <b>/compact &lt;힌트&gt;</b>로 핵심만 남기고 요약하세요. (예: /compact 인증 리팩터에 집중)';advBg='var(--amber-soft)';}
+  else{c='var(--red)';perfTxt='위험 — 성능 저하';advTxt='🔴 컨텍스트 로트 구간! 실수가 급증합니다. 새 작업이면 <b>/clear</b>로 리셋, 이어가야 하면 <b>/compact</b> 후 진행. (1M 모델은 300~400K에서 한계 → CLAUDE_CODE_AUTO_COMPACT_WINDOW로 조기 압축)';advBg='var(--red-soft)';}
+  fill.style.background=c;perf.textContent=perfTxt;perf.style.color=c;
+  adv.innerHTML=advTxt;adv.style.background=advBg;
+}
+ctxR.addEventListener('input',ctxUpdate);ctxUpdate();
+
+/* ---------------- CLAUDE.md BUILDER ---------------- */
+const mdData=[
+  {t:'테스트 실행 명령 (npm run test:single)',good:true},
+  {t:'기본값과 다른 코드 스타일 규칙',good:true},
+  {t:'필수 환경변수 / 개발환경 특이사항',good:true},
+  {t:'브랜치명·PR 컨벤션',good:true},
+  {t:'프로젝트 고유 아키텍처 결정',good:true},
+  {t:'"깨끗한 코드를 작성하라" 같은 자명한 말',good:false},
+  {t:'파일별 코드베이스 설명(읽으면 앎)',good:false},
+  {t:'전체 API 문서를 통째로 붙여넣기',good:false},
+  {t:'표준 언어 관례(Claude가 이미 앎)',good:false},
+  {t:'긴 튜토리얼·배경 설명 단락',good:false},
+];
+const mdWrap=document.getElementById('mdItems');
+mdData.forEach((d,i)=>{
+  const l=document.createElement('label');l.className='md-chk';
+  l.innerHTML='<input type="checkbox" data-i="'+i+'"><span>'+(d.good?'✅ ':'⚠️ ')+d.t+'</span>';
+  mdWrap.appendChild(l);
+});
+function mdUpdate(){
+  let good=0,bad=0;
+  mdWrap.querySelectorAll('input').forEach(c=>{
+    const d=mdData[+c.dataset.i];c.closest('.md-chk').classList.toggle('on',c.checked);
+    if(c.checked){d.good?good++:bad++;}
+  });
+  // score: reward good, heavily penalize bad (bloat)
+  let score=Math.max(0,Math.min(100, 30 + good*14 - bad*22));
+  const g=document.getElementById('mdGauge');g.style.width=score+'%';
+  const v=document.getElementById('mdVerdict');const a=document.getElementById('mdAdvice');
+  let col,txt,adv;
+  if(bad===0&&good>=3){col='var(--green)';txt='건강함 ('+score+')';adv='👍 간결하고 모든 줄이 제 역할을 합니다. "이 줄을 지우면 Claude가 실수할까?"에 모두 Yes.';}
+  else if(bad>0){col='var(--red)';txt='비대 위험 ('+score+')';adv='🚨 ⚠️ 항목이 노이즈가 되어 진짜 규칙을 묻어버립니다. Claude가 지시를 무시하기 시작해요. 빼세요 — 코드에서 알 수 있거나 자명한 것은 금물.';}
+  else{col='var(--amber)';txt='빈약 ('+score+')';adv='🟡 좋은 항목을 더 채워도 됩니다. 추측 못 할 명령·스타일·환경 특이사항 위주로.';}
+  g.style.background=col;v.textContent=txt;v.style.color=col;a.innerHTML=adv;
+}
+mdWrap.addEventListener('change',mdUpdate);mdUpdate();
+
+/* ---------------- MODE CYCLER ---------------- */
+const modes=[
+  {n:'Plan 모드',c:'var(--blue)',d:'<b>탐색·계획만.</b> 파일을 읽고 질문에 답하지만 <b>코드를 바꾸지 않는다.</b> 접근법이 불확실하거나 낯선 코드를 다룰 때. (Boris: Opus 4.6+에선 거의 불필요)'},
+  {n:'Auto 모드',c:'var(--clay)',d:'<b>권한 프롬프트 제거.</b> 분류기 모델이 각 행동을 평가 — 안전한 건 자동 승인, 위험한 것(삭제·force-push·미지 스크립트)만 막는다. Boris의 기본값. "더 이상 권한 프롬프트 없음 👏"'},
+  {n:'Normal 모드',c:'var(--ink)',d:'<b>기본.</b> 읽기/검색은 진행, 쓰기·bash 등 시스템을 바꿀 수 있는 행동은 매번 승인을 묻는다. 안전하지만 반복되면 피곤 → <code>/permissions</code>로 안전 명령 사전 승인.'},
+];
+const mc=document.getElementById('modeCycle');const mo=document.getElementById('modeOut');
+modes.forEach((m,i)=>{const b=document.createElement('button');b.className='mode-btn'+(i===1?' on':'');b.textContent=m.n;
+  b.onclick=()=>{mc.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    mo.innerHTML='<b style="color:'+m.c+'">'+m.n+'</b><br>'+m.d;};mc.appendChild(b);});
+mo.innerHTML='<b style="color:'+modes[1].c+'">'+modes[1].n+'</b><br>'+modes[1].d;
+
+/* ---------------- EFFORT SELECTOR ---------------- */
+const efforts=[
+  {n:'low',int:25,tok:15,spd:95,d:'빠르고 토큰 절약. 단순·기계적 작업이나 빠른 응답이 필요할 때.'},
+  {n:'medium',int:50,tok:40,spd:75,d:'균형. 일반 작업의 무난한 선택.'},
+  {n:'high',int:75,tok:65,spd:55,d:'⭐ Opus 4.8 기본값. 4.7 기본과 같은 토큰을 쓰되 더 똑똑하게.'},
+  {n:'xhigh',int:90,tok:85,spd:35,d:'행동 전 더 오래 추론. 어려운 문제·장기 비동기 작업·dynamic workflow에. 다음 세션까지 유지(sticky).'},
+  {n:'max',int:100,tok:100,spd:20,d:'필요한 만큼 무제한 추론. 가장 어려운 문제. 한도를 빨리 소진 → <b>현재 세션에만</b> 적용.'},
+];
+const ec=document.getElementById('effCycle');const eo=document.getElementById('effOut');
+function effSet(i){
+  ec.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i));
+  const e=efforts[i];
+  document.getElementById('effInt').style.width=e.int+'%';document.getElementById('effIntV').textContent=e.int+'%';
+  document.getElementById('effTok').style.width=e.tok+'%';document.getElementById('effTokV').textContent=e.tok+'%';
+  document.getElementById('effSpd').style.width=e.spd+'%';document.getElementById('effSpdV').textContent=e.spd+'%';
+  eo.innerHTML='<code>/effort '+e.n+'</code> &nbsp;'+e.d;
+}
+efforts.forEach((e,i)=>{const b=document.createElement('button');b.className='eff-btn';b.textContent=e.n;b.onclick=()=>effSet(i);ec.appendChild(b);});
+effSet(2);
+
+/* ---------------- PROMPT TOGGLES ---------------- */
+const pData={
+  bad:{cls:'bad',tag:'😵 감시형 — 자주 끼어들어야 함',txt:'"인증 미들웨어 좀 봐줘."\n→ (한 단계 지시) → 결과 확인 → "이제 토큰 갱신 고쳐" → 확인 → "테스트도..." \n\n매 단계 사람이 보고, 교정하고, 다음 단계를 줘야 한다. 중단 빈도↑, 자율성↓.'},
+  good:{cls:'good',tag:'🚀 위임형 — 한 번 던지고 자리를 뜬다',txt:'목표: API 엔드포인트에 rate limiting 추가.\n제약: 기존 미들웨어 패턴 따르기 / 공개 API 계약 깨지 말기.\n수용기준: 분당 100req 초과 시 429, 관련 테스트 통과, lint 클린.\n\n→ 첫 턴에 목표·제약·수용기준을 모두 주면 Claude가 문제 공간 전체를 계획한다. 명료한 질문이 많다면 = 브리핑이 불완전한 것.'}
+};
+function pBind(btnSel,outId,data){
+  const out=document.getElementById(outId);
+  function render(k){const d=data[k];out.innerHTML='<div class="pbox '+d.cls+'"><span class="tag">'+d.tag+'</span><pre>'+d.txt+'</pre></div>';}
+  document.querySelectorAll(btnSel).forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll(btnSel).forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    render(b.dataset.p||b.dataset.p3);}));
+  render('bad');
+}
+pBind('[data-p]','pOut',pData);
+
+const p3Data={
+  bad:{cls:'bad',tag:'⚡ 바로 시키기',txt:'"이 버그 고쳐줘."\n\nClaude가 바로 코딩에 뛰어들어, 때로 "엉뚱한 문제"를 푼다. 결과를 보고 나서야 방향이 틀렸음을 안다.'},
+  good:{cls:'good',tag:'🧠 생각 파트너로 (과소평가된 패턴)',txt:'"이 기능을 구현하려 해. 코드베이스를 둘러보고 우리가 어떻게 할 수 있을지 2~3가지 옵션으로 보고해줘.\n아직 파일은 쓰지 마."\n\n→ agentic search로 옵션을 가져오면, 함께 검증한 뒤 프로젝트에 들어간다. 시간을 크게 아낀다.'}
+};
+pBind('[data-p3]','p3Out',p3Data);
+
+/* ---------------- LOOP STEPPER ---------------- */
+const loopSteps=document.querySelectorAll('#loopWidget .lstep');
+const loopMsgs=[
+  '<b>① 컨텍스트 수집</b> — LM은 코드를 "추론"만으론 못 본다. <code>read_file</code> 같은 <b>도구</b>로 파일을 읽어 환경과 상호작용한다.',
+  '<b>② 계획 수립</b> — 여기서만 LM의 순수 추론이 일한다. 무엇을 어떻게 바꿀지 결정.',
+  '<b>③ 행동</b> — 다시 <b>도구</b>가 필요. <code>edit_file</code>·<code>bash</code>로 실제 변경을 가한다. → 끝나지 않았으면 ①로 돌아가 반복(↻).',
+];
+let loopI=-1;
+document.getElementById('loopBtn').addEventListener('click',()=>{
+  loopI=(loopI+1)%3;
+  loopSteps.forEach(s=>s.classList.toggle('on',+s.dataset.i===loopI));
+  document.getElementById('loopOut').innerHTML=loopMsgs[loopI]+(loopI===2?'<br><span style="color:var(--muted);font-size:12px">핵심: ①·③은 도구 없이는 불가능 → 강한 모델 + 강한 도구가 둘 다 필요하다.</span>':'');
+});
+document.getElementById('loopOut').innerHTML='▶ 버튼을 눌러 루프를 한 단계씩 진행하세요.';
+
+/* ---------------- QUIZZES ---------------- */
+const quizzes={
+  1:[
+    {q:'거의 모든 베스트 프랙티스가 기반하는 단 하나의 제약은?',o:['모델이 한국어를 잘 못한다','컨텍스트 윈도우가 빨리 차고, 차면 성능이 저하된다','API 비용이 비싸다','터미널에서만 동작한다'],a:1,e:'문서의 출발점. 컨텍스트가 차면 Claude가 초반 지시를 잊고 실수가 늘어난다.'},
+    {q:'Claude가 스스로 작업을 끝낼 수 있게 하는 "가장 본질적인" 것은?',o:['더 긴 CLAUDE.md','실행 가능한 검증 수단(테스트·빌드·스크린샷)','더 비싼 모델','더 많은 권한'],a:1,e:'검증 수단이 없으면 "다 된 것처럼 보임"이 유일한 신호 → 당신이 검증 루프가 된다.'},
+    {q:'권장 4단계 워크플로우의 순서는?',o:['구현 → 계획 → 탐색 → 커밋','탐색 → 계획 → 구현 → 커밋','계획 → 커밋 → 탐색 → 구현','탐색 → 구현 → 커밋 → 계획'],a:1,e:'탐색·계획을 실행과 분리해 "엉뚱한 문제"를 푸는 걸 막는다.'},
+    {q:'CLAUDE.md에 넣지 "말아야" 할 것은?',o:['추측 못 할 Bash 명령','필수 환경변수','코드를 읽으면 알 수 있는 정보·자주 바뀌는 정보','프로젝트 고유 아키텍처 결정'],a:2,e:'비대한 CLAUDE.md는 규칙을 노이즈에 묻어 오히려 무시당한다. "지우면 실수할까?" 기준으로 가지치기.'},
+    {q:'같은 이슈로 2번 넘게 교정했다면 최선의 행동은?',o:['세 번째로 더 강하게 교정','모델을 바꾼다','/clear 후 배운 걸 반영한 더 나은 프롬프트로 새 출발','권한을 모두 허용'],a:2,e:'컨텍스트가 실패 시도로 오염된 상태. 깨끗한 세션 + 나은 프롬프트가 거의 항상 이긴다.'},
+    {q:'메인 대화를 더럽히지 않고 코드베이스를 깊이 조사하려면?',o:['모든 파일을 @로 첨부','서브에이전트로 위임','/compact를 반복','권한을 끈다'],a:1,e:'서브에이전트는 별도 컨텍스트에서 탐색하고 요약만 보고 → 메인 컨텍스트 절약.'},
+  ],
+  2:[
+    {q:'Boris가 장기 실행 작업의 "단일 최중요 아이디어"로 꼽은 것은?',o:['항상 max effort를 쓴다','Claude가 실수하면 다시 시키지 말고 CLAUDE.md/스킬에 적는다','매번 plan 모드로 시작','5개 Claude를 항상 켜둔다'],a:1,e:'대화 교정은 일회용 패치, 규칙으로 적으면 영구 수정 → 에러율이 갈수록 떨어져 "영원히 돌 수 있다".'},
+    {q:'Boris에 따르면 어느 모델부터 plan 모드가 사실상 불필요해졌나?',o:['Opus 4.6 이후','Sonnet 3.5','GPT-4','아직도 필수다'],a:0,e:'"4.6부터, 확실히 4.7부터는 필요 없다." Auto 모드가 plan 모드를 은퇴시켰다.'},
+    {q:'검증 루프를 주면 Claude의 결과 품질이 대략 몇 배가 되나?',o:['1.1배','2~3배','10배','변화 없음'],a:1,e:'"검증 수단을 주는 것이 Claude에게서 얻는 것을 2~3배로 만든다."'},
+    {q:'Dynamic workflow를 트리거하는 정확한 문구는?',o:['"workflow"','"use a workflow"','"ultrathink"','"/workflow"'],a:1,e:'그냥 "workflow"는 오작동(false positive)이 많아 "use a workflow"로 변경됐다. ("ultracode"로도 보장)'},
+    {q:'1M 모델에서 컨텍스트 로트를 피하려 조기 압축을 강제하는 환경변수는?',o:['CLAUDE_MAX_TOKENS','CLAUDE_CODE_AUTO_COMPACT_WINDOW','CLAUDE_CONTEXT_LIMIT','AUTO_COMPACT'],a:1,e:'예: CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000 → 300~400K 로트 구간 전에 압축.'},
+    {q:'Shift+Tab으로 순환하는 세 가지 모드는?',o:['low → high → max','plan → auto → normal','read → write → execute','sonnet → opus → haiku'],a:1,e:'Boris는 주로 auto 모드에 머문다 — 권한 프롬프트 없이 자율 실행.'},
+    {q:'Boris/Cat이 말한 큰 사고방식 전환은?',o:['prompt → context engineering','context engineering → context minimalism','manual → 무조건 자동','CLI → GUI'],a:1,e:'최소 프롬프트·최소 도구를 주고 모델이 알아서 컨텍스트를 끌어오게. 단 미니멀≠모호.'},
+  ],
+  3:[
+    {q:'Cal Rueb가 Claude Code를 한 마디로 비유한 것은?',o:['더 똑똑한 자동완성','터미널에서 모든 걸 하는 동료','검색 엔진','코드 리뷰 봇'],a:1,e:'GUI는 절대 안 만지고 터미널에서 뭐든 해내는 동료(멘토 "Tony")를 늘 옆에 둔 것.'},
+    {q:'Claude Code가 코드베이스를 이해하는 방식은?',o:['전체를 embedding해 RAG 검색','인덱싱 후 벡터DB 조회','인덱싱 없이 glob·grep·find로 agentic search','사람이 파일을 지정해줘야만'],a:2,e:'사람이 새 코드베이스를 탐험하듯 검색→결과 확인→추가 검색을 반복한다.'},
+    {q:'Anthropic이 말하는 "에이전트"의 정의는?',o:['여러 모델의 앙상블','지시 + 강력한 도구 + 끝났다고 판단할 때까지 루프','파인튜닝된 코딩 모델','규칙 기반 스크립트'],a:1,e:'"the simple thing that works" — 매우 순수한 에이전트.'},
+    {q:'컨텍스트가 찰 때 영상이 제시한 두 가지 옵션은?',o:['재시작 / 종료','/clear(초기화) 또는 /compact(요약)','모델 변경 / 권한 해제','undo / redo'],a:1,e:'/clear는 CLAUDE.md만 남기고 초기화, /compact는 "다른 개발자에게 넘긴다"며 요약해 다음 세션의 씨앗으로.'},
+    {q:'Claude 4부터 새로워진 추론 관련 능력은?',o:['도구를 안 쓰게 됨','도구 호출 "사이"에 사고(thinking)할 수 있다','한국어 지원','이미지 생성'],a:1,e:'정작 사고가 가장 중요한 순간이 도구 호출 사이. "think hard"를 넣으면 회색 텍스트로 보인다.'},
+    {q:'잘 알려진 외부 서비스를 붙일 때 CLI 도구와 MCP 서버 중 권장은?',o:['항상 MCP','잘 문서화된 CLI 도구 우선','상관없음','둘 다 쓰면 안 됨'],a:1,e:'예: GitHub의 gh. 잘 알려지고 문서화됐다면 CLI 설치를 권장.'},
+    {q:'<Esc>를 두 번 누르면? (숨은 기능)',o:['Claude를 종료','대화 기록을 거슬러 올라간다','권한을 리셋','모델을 바꾼다'],a:1,e:'대화를 되돌려 이전 지점에서 다시 시작할 수 있는 잘 안 알려진 기능.'},
+  ],
+  4:[
+    {q:'코딩 어시스턴트의 핵심 3단계 루프는?',o:['입력 → 출력 → 종료','컨텍스트 수집 → 계획 수립 → 행동, 반복','계획 → 테스트 → 배포','질문 → 답변'],a:1,e:'①·③(수집·행동)은 추론만으론 불가 → 반드시 도구가 필요하다.'},
+    {q:'새 프로젝트에서 설치 후 가장 먼저 권장되는 명령은?',o:['/compact','/init','/model','/clear'],a:1,e:'코드베이스를 분석해 아키텍처·핵심 파일·컨벤션이 담긴 claude.md를 자동 생성한다.'},
+    {q:'claude.md의 가장 중요한 특징은?',o:['한 번만 읽힌다','모든 요청에 자동 포함된다','수동 복붙이 필요하다','git에 못 올린다'],a:1,e:'그래서 Claude Code는 항상 어떤 프로젝트를 다루는지 안다.'},
+    {q:'커스텀 슬래시 커맨드에 런타임 인자를 전달하는 방법은?',o:['$PWD','.claude/commands/의 md에서 $ARGUMENTS 사용','@arguments','--args 플래그'],a:1,e:'$ARGUMENTS가 프롬프트 중간에 치환된다. "특정 PR 리뷰" 등에 유용. (새 커맨드는 재시작 후 로드)'},
+    {q:'.env 같은 민감 파일 읽기를 막으려면 어떤 훅을 쓰나?',o:['post-tool 훅','pre-tool-use 훅 (Read/Grep 매칭)','session 훅','compact 훅'],a:1,e:'도구 호출 "전"에 실행되어 규칙 위반 시 차단한다.'},
+    {q:'plan 모드와 thinking 모드의 차이를 가장 잘 설명한 것은?',o:['둘 다 같다','plan=폭(연구·계획, 변경 안 함), thinking=깊이(추론량)','plan=빠름, thinking=느림','plan=유료, thinking=무료'],a:1,e:'plan은 breadth, thinking은 depth. (단 현재 ultra think 트릭은 기본 최대화로 사실상 무의미)'},
+    {q:'맥에서 스크린샷을 Claude Code CLI에 붙여넣는 단축키는?',o:['Cmd+V','Ctrl+V','Cmd+Shift+V','드래그만 가능'],a:1,e:'맥에서도 Command+V가 아니라 Control+V로 붙여넣는다. 멀티모달이라 본 것을 그대로 수정 가능.'},
+  ],
+};
+document.querySelectorAll('.quiz').forEach(qz=>{
+  const id=qz.dataset.quiz;const items=quizzes[id];let answered=0,correct=0;
+  items.forEach((it,qi)=>{
+    const qd=document.createElement('div');qd.className='q';
+    qd.innerHTML='<p class="qq"><span class="qn">Q'+(qi+1)+'.</span>'+it.q+'</p>';
+    it.o.forEach((opt,oi)=>{
+      const ob=document.createElement('button');ob.className='opt';ob.textContent=opt;
+      ob.onclick=()=>{
+        if(qd.dataset.done)return;qd.dataset.done='1';answered++;
+        const all=qd.querySelectorAll('.opt');all.forEach(x=>x.disabled=true);
+        if(oi===it.a){ob.classList.add('correct');correct++;}
+        else{ob.classList.add('wrong');all[it.a].classList.add('correct');}
+        const ex=qd.querySelector('.expl');ex.classList.add('show');
+        if(answered===items.length){
+          const sc=qz.querySelector('.qscore');
+          sc.classList.add('show');
+          const pctv=Math.round(correct/items.length*100);
+          let emo=pctv===100?'🏆 완벽!':pctv>=70?'👏 좋아요!':'📖 복습 추천';
+          sc.textContent=emo+'  '+correct+' / '+items.length+' 정답 ('+pctv+'%)';
+          quizDone.add(id);localStorage.setItem('cc_quiz',JSON.stringify([...quizDone]));updateProgress();
+        }
+      };
+      qd.appendChild(ob);
+    });
+    const ex=document.createElement('div');ex.className='expl';ex.innerHTML='💡 '+it.e;qd.appendChild(ex);
+    qz.appendChild(qd);
+  });
+  const sc=document.createElement('div');sc.className='qscore';qz.appendChild(sc);
+});
+
+/* ---------------- PROGRESS ---------------- */
+const quizDone=new Set(JSON.parse(localStorage.getItem('cc_quiz')||'[]'));
+function updateProgress(){
+  // 4 tabs visited + 4 quizzes done = 8 units
+  const total=8;let done=visited.size+quizDone.size;
+  done=Math.min(done,total);
+  const pct=Math.round(done/total*100);
+  document.getElementById('progBar').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'%';
+  const note=document.getElementById('progNote');
+  if(pct===100)note.textContent='🎉 완주! 이제 진짜 마스터로 가는 길.';
+  else note.textContent='탭 '+visited.size+'/4 열람 · 퀴즈 '+quizDone.size+'/4 완료';
+}
+updateProgress();
+</script>
+</body>
+</html>
